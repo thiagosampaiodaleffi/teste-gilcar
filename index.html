@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="pt-BR">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#c81025">
+<title>Visita Premiada | Gilcar</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:#f6f5f3;font:16px system-ui,-apple-system,Segoe UI,sans-serif;color:#242424}
+main{max-width:480px;margin:auto;background:#fff;min-height:100dvh;padding:28px 24px 24px;text-align:center}
+header{font-size:36px;font-weight:900;font-style:italic;color:#c81025;letter-spacing:-2px;line-height:1}
+.since{display:block;font-size:11px;letter-spacing:4px;color:#888;margin-top:4px}
+h1{font-size:30px;line-height:1.12;margin:22px 0 8px;letter-spacing:-.5px}
+p{line-height:1.5;color:#555;margin:8px 0}
+small,.note{font-size:13px;color:#666}
+button{width:100%;padding:16px;background:#c81025;color:#fff;border:0;border-radius:10px;font:inherit;font-weight:700;cursor:pointer;margin:12px 0;transition:transform .1s}
+button:active{transform:scale(.98)}
+button:disabled{opacity:.5}
+button.ghost{background:none;color:#176b45;padding:8px;font-weight:600;margin:0}
+label{display:block;text-align:left;margin:16px 0 6px;font-weight:600}
+input{width:100%;padding:13px;border:1px solid #ccc;border-radius:8px;font:inherit;background:#fff}
+input:focus,button:focus-visible{outline:3px solid #c8102544;outline-offset:1px}
+a{color:#176b45}
+section[hidden]{display:none}
+/* raspadinha */
+.ticket{position:relative;width:300px;max-width:100%;height:170px;margin:26px auto 6px;border-radius:16px;overflow:hidden;box-shadow:0 14px 30px #9000201f;user-select:none}
+.prize{position:absolute;inset:0;background:linear-gradient(135deg,#8e081b,#d71c35);color:#fff;display:grid;place-content:center;gap:6px;padding:16px}
+.prize span{font-size:11px;letter-spacing:4px;opacity:.85}
+.prize b{font-size:22px;line-height:1.2}
+.prize i{font-style:normal;font-size:13px;opacity:.9}
+canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab;transition:opacity .6s}
+canvas.gone{opacity:0;pointer-events:none}
+.hint{font-size:13px;color:#888;min-height:20px;transition:color .3s}
+.hint.ok{color:#176b45;font-weight:600}
+/* horários */
+#slots{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+#slots button{margin:0;padding:11px 0;background:#fff;color:#242424;border:1px solid #ccc;font-weight:600;font-size:15px}
+#slots button[aria-pressed=true]{background:#c81025;color:#fff;border-color:#c81025}
+.empty{grid-column:1/-1;color:#888;font-size:14px;padding:8px}
+#status{color:#a00020;min-height:20px}
+.steps{display:flex;justify-content:center;gap:6px;margin-top:18px}
+.steps i{width:28px;height:4px;border-radius:2px;background:#e4e2df}
+.steps i.on{background:#c81025}
+.check{width:64px;height:64px;border-radius:50%;background:#e6f4ec;color:#176b45;display:grid;place-content:center;font-size:32px;margin:28px auto 0}
+footer{margin-top:28px;font-size:13px;color:#666}
+summary{cursor:pointer}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<main>
+<header>GILCAR</header><span class="since">DESDE 1972</span>
+
+<section id="home">
+  <h1>Visita Premiada</h1>
+  <p>Um benefício surpresa espera por você na compra do seu próximo veículo.</p>
+  <div class="ticket" id="ticket">
+    <div class="prize"><span>VOUCHER GILCAR</span><b>Seu benefício está reservado</b><i>Revelado pessoalmente na visita</i></div>
+    <canvas id="scratch" aria-label="Raspe para revelar"></canvas>
+  </div>
+  <div class="hint" id="hint" role="status">Raspe o cartão com o dedo ou o mouse</div>
+  <button id="start">Agende sua visita</button>
+  <small>Visita sem compromisso de compra.</small>
+</section>
+
+<section id="booking" hidden>
+  <div class="steps" aria-hidden="true"><i class="on"></i><i class="on"></i><i></i></div>
+  <h1>Agende sua visita</h1>
+  <form id="form" novalidate>
+    <label for="name">Seu primeiro nome</label>
+    <input id="name" required minlength="2" maxlength="30" autocomplete="given-name">
+    <label for="phone">Seu WhatsApp</label>
+    <input id="phone" required type="tel" autocomplete="tel" inputmode="tel" placeholder="(11) 99999-9999">
+    <label for="day">Dia da visita</label>
+    <input id="day" type="date" required>
+    <label id="slotlabel">Horário</label>
+    <div id="slots" role="group" aria-labelledby="slotlabel"></div>
+    <button id="submit" type="submit">Solicitar agendamento</button>
+    <p class="note">Nossa equipe confirmará sua visita e a disponibilidade do veículo de interesse.</p>
+    <p id="status" role="status"></p>
+  </form>
+  <p class="note">Prefere falar agora? <a class="wa" href="https://wa.me/551143676767">Chame pelo WhatsApp.</a></p>
+  <button class="ghost" id="back">Voltar</button>
+</section>
+
+<section id="done" hidden>
+  <div class="steps" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i></div>
+  <div class="check" aria-hidden="true">✓</div>
+  <h1>Solicitação recebida!</h1>
+  <p id="summary">Nossa equipe entrará em contato para confirmar sua visita.</p>
+  <p>Av. Senador Vergueiro, 4647<br>Rudge Ramos — São Bernardo do Campo</p>
+  <button id="contact">Falar com a Gilcar</button>
+</section>
+
+<footer>
+  <details><summary>Condições da campanha</summary>
+    <p>Benefício exclusivo para compra na Gilcar, definido conforme a negociação e apresentado presencialmente. Visita sem compromisso de compra. Para receber o voucher, siga o Instagram oficial da Gilcar; o envio será pelo Direct após a visita.</p>
+  </details>
+  <p>Usamos seu nome e telefone para atender sua solicitação.</p>
+</footer>
+</main>
+<script>
+/* Prévia segura: habilitar somente após validar a coluna telefone e as políticas de inserção no Supabase. */
+const CONFIG={live:false,url:'https://fhmbkwclvtabcsdwcpvt.supabase.co',key:'sb_publishable_VHx_9Gl4I2kFtTRXe-UA7A_208yijHK',closed:[],reserved:{},phone:'551143676767'};
+const $=id=>document.getElementById(id);
+function ident(store,key){try{let v=store.getItem(key);if(!v){v=crypto.randomUUID();store.setItem(key,v)}return v}catch{return Math.random().toString(36).slice(2)+Date.now()}}
+const sid=ident(sessionStorage,'gilcar-sid'),vid=ident(localStorage,'gilcar-vid');
+async function send(table,body){if(!CONFIG.live)throw Error('preview');const r=await fetch(CONFIG.url+'/rest/v1/'+table,{method:'POST',headers:{apikey:CONFIG.key,Authorization:'Bearer '+CONFIG.key,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify(body)});if(!r.ok)throw Error('HTTP '+r.status)}
+function track(event,meta={}){send('gilcar_events',{session_id:sid,visitor_id:vid,event,car_id:null,meta:{...meta,versao:'v3'}}).catch(()=>{})}
+function today(){return new Intl.DateTimeFormat('en-CA',{timeZone:'America/Sao_Paulo',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date())}
+function available(day){if(!day||CONFIG.closed.includes(day))return[];const dow=new Date(day+'T12:00:00-03:00').getUTCDay();if(!dow)return[];return Array.from({length:(dow===6?18:20)-8+1},(_,i)=>String(i+8).padStart(2,'0')+':00').filter(t=>new Date(day+'T'+t+':00-03:00').getTime()-Date.now()>=7200000&&!(CONFIG.reserved[day]||[]).includes(t))}
+
+/* horários em chips */
+let chosen='';
+function slots(){
+  const list=available($('day').value),box=$('slots');
+  if(!list.includes(chosen))chosen='';
+  box.replaceChildren();
+  if(!list.length){const d=document.createElement('div');d.className='empty';d.textContent='Sem horários neste dia. Tente outra data (domingo fechado).';box.append(d);return}
+  list.forEach(t=>{const b=document.createElement('button');b.type='button';b.textContent=t;b.setAttribute('aria-pressed',t===chosen);b.onclick=()=>{chosen=t;slots()};box.append(b)});
+}
+function show(id){document.querySelectorAll('section').forEach(s=>s.hidden=s.id!==id);scrollTo(0,0)}
+
+/* raspadinha */
+const cv=$('scratch'),ctx=cv.getContext('2d',{willReadFrequently:true});let drawing=false,revealed=false,moves=0;
+function paint(){
+  const r=cv.getBoundingClientRect(),dpr=devicePixelRatio||1;cv.width=r.width*dpr;cv.height=r.height*dpr;ctx.scale(dpr,dpr);
+  const g=ctx.createLinearGradient(0,0,r.width,r.height);g.addColorStop(0,'#e7bf78');g.addColorStop(.5,'#f7e3b0');g.addColorStop(1,'#d3a653');
+  ctx.fillStyle=g;ctx.fillRect(0,0,r.width,r.height);
+  ctx.fillStyle='#8a6a2a';ctx.textAlign='center';ctx.font='700 20px system-ui';ctx.fillText('RASPE AQUI',r.width/2,r.height/2+4);
+  ctx.font='12px system-ui';ctx.fillText('descubra seu benefício',r.width/2,r.height/2+26);
+}
+function scratchAt(e){
+  const r=cv.getBoundingClientRect();ctx.globalCompositeOperation='destination-out';ctx.beginPath();ctx.arc(e.clientX-r.left,e.clientY-r.top,22,0,7);ctx.fill();
+  if(++moves%8===0)check();
+}
+function check(){
+  if(revealed)return;const w=cv.width,h=cv.height,d=ctx.getImageData(0,0,w,h).data;let c=0,n=0;
+  for(let i=3;i<d.length;i+=64){n++;if(!d[i])c++}
+  if(c/n>.4)reveal();
+}
+function reveal(){
+  if(revealed)return;revealed=true;cv.classList.add('gone');$('hint').textContent='Benefício reservado! Agende para conhecê-lo.';$('hint').classList.add('ok');track('scratch_reveal');
+  if(navigator.vibrate)navigator.vibrate(30);
+}
+cv.addEventListener('pointerdown',e=>{drawing=true;cv.setPointerCapture(e.pointerId);if(!moves)track('scratch_start');scratchAt(e)});
+cv.addEventListener('pointermove',e=>{if(drawing)scratchAt(e)});
+['pointerup','pointercancel'].forEach(ev=>cv.addEventListener(ev,()=>{drawing=false;check()}));
+cv.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' ')reveal()});
+cv.tabIndex=0;
+paint();
+
+/* navegação */
+$('start').onclick=()=>{track('start_click',{raspou:revealed});track('schedule_open');$('day').min=today();$('day').value=today();slots();show('booking')};
+$('day').onchange=slots;
+$('back').onclick=()=>show('home');
+document.querySelectorAll('.wa').forEach(a=>a.onclick=()=>track('whatsapp_contact',{origem:'imediato'}));
+let waText='Olá! Quero agendar minha Visita Premiada na Gilcar.';
+$('contact').onclick=()=>{track('whatsapp_contact',{origem:'agendamento'});open('https://wa.me/'+CONFIG.phone+'?text='+encodeURIComponent(waText),'_blank','noopener')};
+
+$('form').onsubmit=async e=>{
+  e.preventDefault();const day=$('day').value,t=chosen,phone=$('phone').value.replace(/\D/g,''),name=$('name').value.trim(),st=$('status');
+  if(name.length<2){st.textContent='Informe seu primeiro nome.';return}
+  if(![10,11,12,13].includes(phone.length)){st.textContent='Confira seu WhatsApp.';return}
+  if(!t||!available(day).includes(t)){slots();st.textContent='Escolha um horário disponível.';return}
+  if(!CONFIG.live){st.textContent='Prévia: nenhum dado foi enviado. A integração precisa ser validada antes da publicação.';return}
+  $('submit').disabled=true;st.textContent='';
+  try{
+    await send('gilcar_leads',{session_id:sid,visitor_id:vid,nome:name,telefone:phone,carro:'A definir com a equipe',car_id:null,data_visita:day,horario:t,premium:false,financiamento:null,troca:null,troca_veiculo:null});
+    track('submit_confirm');
+    const br=day.split('-').reverse().join('/');
+    $('summary').textContent=name+', recebemos seu pedido para '+br+' às '+t+'. Nossa equipe entrará em contato para confirmar.';
+    waText='Olá! Sou '+name+' e solicitei visita para '+br+' às '+t+' (Visita Premiada).';
+    show('done');
+  }catch{st.textContent='Não foi possível registrar. Tente novamente ou fale pelo WhatsApp.'}
+  finally{$('submit').disabled=false}
+};
+track('page_view');
+</script>
+</html>
